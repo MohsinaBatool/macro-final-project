@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steer the Economy: an IS-LM game</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#e3eff0;--deep:#10283f;--ink:#10283f;--mute:#53687a;--line:#b9cfd3;--is:#1456c8;--lm:#d6336c;--gold:#e8a317;--ok:#16794a;--bad:#b3261e;--card:#fff}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--deep);color:var(--ink);font:16px/1.5 Figtree,system-ui,"Segoe UI",Arial,sans-serif;padding:14px}
+.wrap{max-width:1120px;margin:0 auto}
+header{color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:12px}
+h1{font:800 clamp(1.6rem,4vw,2.4rem)/1.05 "Bricolage Grotesque",Figtree,sans-serif;margin:0}
+header p{margin:4px 0 0;color:#a9c3d3;max-width:58ch}
+.tabs{display:flex;gap:4px;background:#0a1b2c;padding:4px;border-radius:10px}
+.tabs button{border:0;background:none;color:#a9c3d3;padding:7px 14px;border-radius:7px;font:600 .95rem Figtree,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#241800}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px}
+@media(max-width:840px){.grid{grid-template-columns:1fr}}
+.chart{background:var(--sea);border-radius:14px;padding:10px 10px 8px}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--mute);font:12px Figtree,sans-serif}
+.gr{stroke:var(--line);stroke-width:1}.ax{stroke:var(--mute);stroke-width:1.3}
+.isl{stroke:var(--is);stroke-width:4;stroke-linecap:round}.lml{stroke:var(--lm);stroke-width:4;stroke-linecap:round}
+.gh{stroke:#7f95a3;stroke-width:2;stroke-dasharray:6 6}
+.zone{fill:rgba(232,163,23,.22);stroke:var(--gold);stroke-width:2;stroke-dasharray:4 3}
+.tag-is{fill:var(--is)!important;font:700 15px "Bricolage Grotesque",sans-serif!important}
+.tag-lm{fill:var(--lm)!important;font:700 15px "Bricolage Grotesque",sans-serif!important}
+.ball{fill:var(--deep);stroke:#fff;stroke-width:3}
+.pulse{fill:none;stroke:var(--deep);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:p 1.8s ease-out infinite}
+@keyframes p{from{transform:scale(1);opacity:.7}to{transform:scale(3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border-radius:9px;padding:6px 10px}
+.stat span{font-size:.8rem;color:var(--mute);display:block}.stat b{font:700 1.2rem "Bricolage Grotesque",sans-serif}
+.panel{background:var(--card);border-radius:14px;padding:14px}
+.event{background:var(--deep);color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.event small{color:var(--gold);font-weight:700}.event h2{font:700 1.15rem "Bricolage Grotesque",sans-serif;margin:2px 0}
+.event p{margin:0;color:#c3d6e2;font-size:.92rem}
+.meter{display:flex;gap:5px;align-items:center;margin:6px 0 10px;font-weight:600}
+.pip{width:16px;height:16px;border-radius:50%;border:2px solid var(--deep)}.pip.on{background:var(--gold)}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+button.mv{font:600 .9rem Figtree,sans-serif;text-align:left;padding:8px 10px;border-radius:9px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.mv small{display:block;font-weight:400;color:var(--mute)}
+button.mv:hover:not(:disabled){border-color:var(--is)}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+button.go{font:700 1rem Figtree,sans-serif;background:var(--is);color:#fff;border:0;border-radius:9px;padding:9px 14px;cursor:pointer}
+button.alt{font:600 .9rem Figtree,sans-serif;background:#fff;border:2px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.fb{min-height:3em;font-size:.95rem;margin:8px 0}
+.score{display:flex;justify-content:space-between;font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.hist{display:flex;gap:4px;margin-top:6px}.hist i{flex:1;height:22px;border-radius:4px;background:var(--line);font:700 .7rem/22px Figtree;text-align:center;font-style:normal;color:#fff}
+fieldset{border:0;padding:0;margin:0 0 10px}legend{font-weight:700}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;margin-bottom:4px}
+.row label{font-size:.9rem}.row output{font-weight:700;font-size:.9rem}.row input{grid-column:1/-1;width:100%;accent-color:var(--is);margin:0}
+.hidden{display:none}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--mute);margin:6px 2px 0}
+.key i{display:inline-block;width:20px;border-top:4px solid;vertical-align:middle;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Steer the Economy</h1><p>An IS-LM game. Shocks keep knocking the economy off course. Use fiscal and monetary policy to bring it back to the gold target.</p></div>
+  <div class="tabs" role="group" aria-label="Mode"><button id="tPlay" aria-pressed="true">Play</button><button id="tSand" aria-pressed="false">Sandbox</button></div>
+</header>
+<div class="grid">
+  <section class="chart" aria-label="IS-LM chart">
+    <svg id="svg" viewBox="0 0 640 410" role="img" aria-label="IS-LM diagram"></svg>
+    <div class="key"><span><i style="color:var(--is)"></i>IS</span><span><i style="color:var(--lm)"></i>LM</span><span><i style="color:#7f95a3;border-top-style:dashed"></i>Before this round</span><span><i style="color:var(--gold);border-top-style:dashed"></i>Target zone</span></div>
+    <div class="stats" id="stats"></div>
+  </section>
+  <section class="panel">
+    <div id="play">
+      <div class="event"><small id="rn"></small><h2 id="et"></h2><p id="ed"></p></div>
+      <div class="meter" id="meter"></div>
+      <div class="moves" id="moves"></div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <div class="act"><button class="go" id="end">End round</button><button class="alt" id="undo">Undo moves</button></div>
+      <div class="score"><span>Score</span><span id="sc"></span></div>
+      <div class="hist" id="hist"></div>
+    </div>
+    <div id="sand" class="hidden">
+      <p style="margin-top:0;color:var(--mute);font-size:.92rem">Free play. Drag any slider and watch the curves move. The dashed lines mark where you started.</p>
+      <div id="sl"></div>
+      <div class="act"><button class="alt" id="mark">Mark as start</button><button class="alt" id="rst">Reset</button></div>
+    </div>
+  </section>
+</div>
+</div>
+<script>
+const DEF={G:300,T:200,M:600,P:1,c:0.6,b:20,k:0.5,h:20,C0:200,I0:300};
+const YT=1500,RT=5,YMIN=800,YMAX=2000,RMAX=12,ROUNDS=8;
+const SHOCKS=[
+ {t:"Consumer confidence collapses",d:"Households cut spending. Autonomous consumption falls by 80.",f:q=>q.C0-=80},
+ {t:"Tech boom",d:"Firms rush to invest. Autonomous investment rises by 80.",f:q=>q.I0+=80},
+ {t:"Bank panic",d:"People hoard cash, so the effective money supply drops by 80.",f:q=>q.M-=80},
+ {t:"Oil price shock",d:"Firms cancel projects. Autonomous investment falls by 70.",f:q=>q.I0-=70},
+ {t:"Stock market rally",d:"Households feel rich and spend. Autonomous consumption rises by 60.",f:q=>q.C0+=60},
+ {t:"Fintech cuts cash demand",d:"Payment apps mean people need less cash. Effective money supply rises by 60.",f:q=>q.M+=60},
+ {t:"Housing crash",d:"Both spending and building slump. C0 falls by 60 and I0 by 40.",f:q=>{q.C0-=60;q.I0-=40}},
+ {t:"Capital flight",d:"Investors move money abroad. Effective money supply falls by 60.",f:q=>q.M-=60}
+];
+const MOVES=[
+ ["G",50,"Spend more","G +50","IS shifts right"],["G",-50,"Spend less","G -50","IS shifts left"],
+ ["T",-50,"Cut taxes","T -50","IS shifts right"],["T",50,"Raise taxes","T +50","IS shifts left"],
+ ["M",50,"Print money","M +50","LM shifts right"],["M",-50,"Drain money","M -50","LM shifts left"]
+];
+const LIM={G:[0,700],T:[0,700],M:[200,1100]};
+const calc=q=>{const A=q.C0-q.c*q.T+q.I0+q.G,m=q.M/q.P,D=q.h*(1-q.c)+q.b*q.k,Y=(q.h*A+q.b*m)/D,r=(q.k*Y-m)/q.h;return{A,m,Y,r,C:q.C0+q.c*(Y-q.T),I:q.I0-q.b*r}};
+const isR=(q,Y)=>(calc(q).A-(1-q.c)*Y)/q.b, lmR=(q,Y)=>(q.k*Y-q.M/q.P)/q.h;
+const fx=Y=>56+(Y-YMIN)/(YMAX-YMIN)*568, fy=r=>362-r/RMAX*340;
+const $=id=>document.getElementById(id);
+let mode="play",p={...DEF},ghost={...DEF},mk={...DEF},round=0,order=[],moves=2,startP={},scores=[],total=0,fb="",over=false;
+
+function newGame(){
+  p={...DEF};order=SHOCKS.map((s,i)=>i).sort(()=>Math.random()-.5).slice(0,ROUNDS);
+  round=0;scores=[];total=0;over=false;beginRound();
+}
+function beginRound(){
+  ghost={...p};order[round]!==undefined&&SHOCKS[order[round]].f(p);
+  startP={...p};moves=2;fb="Look at which curve the shock moved. Then pick up to two policy moves to pull the black ball back into the gold zone.";render();
+}
+function pts(e){const d=Math.hypot((e.Y-YT)/150,(e.r-RT)/1);return Math.max(0,Math.round(100-20*d))}
+function endRound(){
+  if(over)return;
+  const e=calc(p),s=pts(e);scores.push(s);total+=s;
+  const v=s>=90?"Bullseye":s>=70?"On course":s>=40?"Drifting":"Off the map";
+  fb=v+". You scored "+s+" this round (Y "+e.Y.toFixed(0)+", r "+e.r.toFixed(1)+"%).";
+  round++;
+  if(round>=ROUNDS){over=true;render();return}
+  beginRound();fb=v+" last round (+"+s+"). New shock incoming.";render();
+}
+function doMove(i){
+  const [k,d,,,hint]=MOVES[i];if(moves<1)return;
+  const v=p[k]+d;if(v<LIM[k][0]||v>LIM[k][1])return;
+  p[k]=v;moves--;fb=MOVES[i][3]+": "+hint+".";render();
+}
+function undo(){p={...startP};moves=2;fb="Moves undone.";render()}
+function chart(){
+  const e=calc(p);let s='<defs><clipPath id="cp"><rect x="56" y="22" width="568" height="340"/></clipPath></defs>';
+  for(let r=0;r<=RMAX;r+=2)s+=`<line class="gr" x1="56" x2="624" y1="${fy(r)}" y2="${fy(r)}"/><text x="48" y="${fy(r)+4}" text-anchor="end">${r}%</text>`;
+  for(let Y=YMIN;Y<=YMAX;Y+=200)s+=`<line class="gr" y1="22" y2="362" x1="${fx(Y)}" x2="${fx(Y)}"/><text x="${fx(Y)}" y="380" text-anchor="middle">${Y}</text>`;
+  s+='<line class="ax" x1="56" x2="56" y1="22" y2="362"/><line class="ax" x1="56" x2="624" y1="362" y2="362"/>';
+  s+='<text x="340" y="402" text-anchor="middle">Output, Y</text><text transform="translate(14 192) rotate(-90)" text-anchor="middle">Interest rate, r</text>';
+  const g=mode==="play"?ghost:mk;
+  const L=(q,fn,c)=>`<line class="${c}" x1="${fx(YMIN)}" y1="${fy(fn(q,YMIN))}" x2="${fx(YMAX)}" y2="${fy(fn(q,YMAX))}" clip-path="url(#cp)"/>`;
+  s+=L(g,isR,"gh")+L(g,lmR,"gh");
+  if(mode==="play")s+=`<rect class="zone" x="${fx(YT-75)}" y="${fy(RT+1)}" width="${fx(YT+75)-fx(YT-75)}" height="${fy(RT-1)-fy(RT+1)}" rx="8"/><text x="${fx(YT)}" y="${fy(RT+1)-6}" text-anchor="middle" style="fill:#9a6a00;font-weight:700">Target</text>`;
+  s+=L(p,isR,"isl")+L(p,lmR,"lml");
+  s+=`<text class="tag-is" x="${fx(YMIN)+8}" y="${Math.max(36,Math.min(350,fy(isR(p,YMIN+10))-10))}">IS</text>`;
+  s+=`<text class="tag-lm" x="${fx(YMAX)-34}" y="${Math.max(36,Math.min(350,fy(lmR(p,YMAX-40))-10))}">LM</text>`;
+  const cx=Math.min(YMAX,Math.max(YMIN,e.Y)),cy=Math.min(RMAX,Math.max(0,e.r));
+  s+=`<circle class="pulse" cx="${fx(cx)}" cy="${fy(cy)}" r="8"/><circle class="ball" cx="${fx(cx)}" cy="${fy(cy)}" r="8"/>`;
+  $("svg").innerHTML=s;
+  const dl=(a,b,u)=>{const d=a-b;return Math.abs(d)<.005?"":` (${d>0?"+":""}${d.toFixed(u)})`};
+  const b0=calc(g);
+  $("stats").innerHTML=[["Output Y",e.Y.toFixed(0),dl(e.Y,b0.Y,0)],["Interest r",e.r.toFixed(1)+"%",dl(e.r,b0.r,1)],["Consumption",e.C.toFixed(0),dl(e.C,b0.C,0)],["Investment",e.I.toFixed(0),dl(e.I,b0.I,0)]].map(x=>`<div class="stat"><span>${x[0]}</span><b>${x[1]}</b><span>${x[2]||"&nbsp;"}</span></div>`).join("");
+}
+function render(){
+  chart();if(mode!=="play")return;
+  if(over){
+    const t=total>=680?"Central bank legend":total>=520?"Chief economist":total>=360?"Promising treasury analyst":"Back to the textbook";
+    $("rn").textContent="Game over";$("et").textContent=t;$("ed").textContent="You scored "+total+" out of "+ROUNDS*100+". Every round, your best tool depended on which curve the shock moved.";
+    $("moves").innerHTML="";$("meter").innerHTML="";$("end").textContent="Play again";$("undo").disabled=true;
+    $("fb").textContent=fb;
+  }else{
+    const s=SHOCKS[order[round]];
+    $("rn").textContent="Round "+(round+1)+" of "+ROUNDS;$("et").textContent=s.t;$("ed").textContent=s.d;
+    $("meter").innerHTML="Moves left "+[0,1].map(i=>`<span class="pip ${i<moves?"on":""}"></span>`).join("");
+    $("moves").innerHTML=MOVES.map((m,i)=>{const v=p[m[0]]+m[1];return `<button class="mv" data-i="${i}" ${moves<1||v<LIM[m[0]][0]||v>LIM[m[0]][1]?"disabled":""}>${m[2]}<small>${m[3]}</small></button>`}).join("");
+    $("end").textContent="End round";$("undo").disabled=moves===2;$("fb").textContent=fb;
+  }
+  $("sc").textContent=total+" pts";
+  $("hist").innerHTML=Array.from({length:ROUNDS},(_,i)=>`<i style="${scores[i]!==undefined?"background:"+(scores[i]>=70?"var(--ok)":scores[i]>=40?"var(--gold)":"var(--bad)"):""}">${scores[i]!==undefined?scores[i]:""}</i>`).join("");
+}
+/* sandbox */
+const SL=[["G","Government spending",0,700,10,0],["T","Taxes",0,700,10,0],["M","Money supply M",200,1100,10,0],["P","Price level P",.5,2,.05,2],["c","Marginal propensity to consume c",.3,.9,.01,2],["b","Investment sensitivity b",5,60,1,0],["k","Money demand: income k",.2,1,.01,2],["h","Money demand: interest h",5,60,1,0]];
+$("sl").innerHTML=SL.map(([k,l,mn,mx,st])=>`<div class="row"><label for="s${k}">${l}</label><output id="o${k}"></output><input type="range" id="s${k}" min="${mn}" max="${mx}" step="${st}"></div>`).join("");
+SL.forEach(([k,,,,,d])=>$("s"+k).addEventListener("input",e=>{p[k]=parseFloat(e.target.value);sync();chart()}));
+function sync(){SL.forEach(([k,,,,,d])=>{$("s"+k).value=p[k];$("o"+k).textContent=p[k].toFixed(d)})}
+function setMode(m){
+  mode=m;$("tPlay").setAttribute("aria-pressed",m==="play");$("tSand").setAttribute("aria-pressed",m==="sand");
+  $("play").classList.toggle("hidden",m!=="play");$("sand").classList.toggle("hidden",m!=="sand");
+  if(m==="play")newGame();else{p={...DEF};mk={...DEF};sync();chart()}
+}
+$("moves").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)doMove(+b.dataset.i)});
+$("end").addEventListener("click",()=>over?newGame():endRound());
+$("undo").addEventListener("click",undo);
+$("tPlay").addEventListener("click",()=>setMode("play"));$("tSand").addEventListener("click",()=>setMode("sand"));
+$("mark").addEventListener("click",()=>{mk={...p};chart()});
+$("rst").addEventListener("click",()=>{p={...DEF};mk={...DEF};sync();chart()});
+newGame();
+</script>
+</body>
+</html>

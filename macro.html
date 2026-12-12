@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macro Quest: AD-AS Challenge</title>
+<style>
+:root{--navy:#101a36;--ink:#17213b;--muted:#66718b;--paper:#f4f7ff;--white:#fff;--blue:#4169e1;--cyan:#28b8c7;--orange:#ff9f43;--pink:#ed6a8b;--green:#20a879;--line:#dce3f2}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at 15% 0%,#e5efff 0,#f4f7ff 38%,#f8f9fd 100%);color:var(--ink)}
+header{background:linear-gradient(120deg,#111b3b,#263d78 65%,#246b85);color:white;padding:25px 5vw 28px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #ffffff25;border-radius:50%;right:7%;top:-155px;box-shadow:0 0 0 28px #ffffff0b,0 0 0 58px #ffffff08}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.brand{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b9d9ff;font-weight:800}
+.pill{border:1px solid #ffffff50;border-radius:99px;padding:7px 12px;font-size:12px;color:#e9f4ff}
+h1{font-size:clamp(28px,5vw,48px);line-height:1.05;margin:22px 0 9px;position:relative;z-index:1}
+header p{color:#d8e7ff;max-width:650px;margin:0;line-height:1.5;position:relative;z-index:1}
+main{max-width:1120px;margin:25px auto;padding:0 18px 45px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat,.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 25px #263c7210}
+.stat{padding:13px 16px}.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:800}.stat strong{font-size:23px}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+.panel{padding:19px;margin-bottom:16px}
+.kicker{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);font-weight:900}
+h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:0 0 7px}
+.muted{color:var(--muted);font-size:13px;line-height:1.55}
+.scenario{background:linear-gradient(135deg,#eef4ff,#f8fbff);border:1px solid #dce8ff;border-radius:14px;padding:14px;margin:13px 0}
+.scenario strong{display:block;margin-bottom:5px}
+.graphwrap{background:#fbfcff;border:1px solid var(--line);border-radius:14px;padding:8px}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 3px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.controls{display:grid;gap:13px;margin-top:14px}
+.control{background:#f8faff;border:1px solid #e8edf8;border-radius:12px;padding:11px 12px}
+.controlhead{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:750}
+input[type=range]{width:100%;accent-color:var(--blue);margin:10px 0 2px}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:11px;padding:11px 15px;font-weight:800;cursor:pointer;font-size:13px;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.primary{background:var(--blue);color:white;box-shadow:0 5px 13px #4169e133}
+.secondary{background:#edf1fb;color:#26375e}
+.answer{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.choice{background:white;border:1.5px solid var(--line);color:var(--ink);text-align:left}
+.choice:hover{border-color:var(--blue)}.choice:disabled{cursor:default;transform:none}
+.feedback{border-radius:12px;padding:12px 13px;margin-top:12px;font-size:13px;line-height:1.5;display:none}
+.good{display:block;background:#e9f8f1;border:1px solid #bdebd6;color:#126b4e}
+.bad{display:block;background:#fff1ed;border:1px solid #ffd1c4;color:#a3442d}
+.mini{font-size:12px;color:var(--muted)}
+.progress{height:8px;background:#e9eef9;border-radius:99px;overflow:hidden;margin:9px 0 15px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .3s}
+.tag{display:inline-block;background:#edf2ff;color:#3b58b5;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:800}
+#explain{min-height:55px}
+footer{text-align:center;color:#7b849a;font-size:11px;padding:8px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:10px}.stat strong{font-size:19px}.panel{padding:15px}.answer{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="topline"><div class="brand">Macro Quest · Interactive simulator</div><div class="pill">ASAD's model • AD–AS</div></div>
+ <h1>Shift the Economy.<br>Save the Day.</h1>
+ <p>A mini macroeconomics game where you become the policy strategist. Read the shock, predict what happens, and use the AD–AS model to bring the economy back on track.</p>
+</header>
+<main>
+ <section class="stats">
+  <div class="stat"><small>Mission score</small><strong id="score">0 pts</strong></div>
+  <div class="stat"><small>Mission</small><strong id="round">1 / 5</strong></div>
+  <div class="stat"><small>Economy status</small><strong id="status">Stable</strong></div>
+ </section>
+ <div class="progress"><span id="progress"></span></div>
+ <div class="layout">
+  <div>
+   <section class="panel">
+    <div class="kicker">01 · Situation room</div>
+    <h2 id="missionTitle">The consumer confidence crash</h2>
+    <div class="scenario"><strong id="shockName">A sudden confidence shock</strong><div class="muted" id="scenarioText">Households become worried about the future and reduce consumption.</div></div>
+    <h3>Your prediction</h3>
+    <div class="muted">Which curve shifts first, and in which direction?</div>
+    <div class="answer" id="choices"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="btnrow"><button class="primary" id="nextBtn" style="display:none" onclick="nextMission()">Next mission →</button><button class="secondary" onclick="resetGame()">Restart game</button></div>
+   </section>
+   <section class="panel">
+    <div class="kicker">02 · Policy control room</div>
+    <h2>Try to stabilise the economy</h2>
+    <p class="muted">Move the policy sliders and watch aggregate demand respond. The goal is to move output closer to potential GDP. Policy changes affect AD in this simplified game.</p>
+    <div class="controls">
+     <div class="control"><div class="controlhead"><label for="spend">Government spending</label><strong id="spendVal">50</strong></div><input id="spend" type="range" min="0" max="100" value="50" oninput="updatePolicy()"><div class="mini">Increase spending → AD shifts right</div></div>
+     <div class="control"><div class="controlhead"><label for="tax">Tax level</label><strong id="taxVal">50</strong></div><input id="tax" type="range" min="0" max="100" value="50" oninput="updatePolicy()"><div class="mini">Reduce taxes → disposable income and AD rise</div></div>
+    </div>
+    <div class="btnrow"><button class="primary" onclick="applyPolicy()">Apply policy & check result</button><button class="secondary" onclick="resetPolicy()">Reset sliders</button></div>
+    <div class="feedback" id="policyFeedback"></div>
+   </section>
+  </div>
+  <div>
+   <section class="panel">
+    <div class="kicker">03 · Live AD–AS graph</div>
+    <h2>What is happening to the economy?</h2>
+    <p class="muted">Price level is on the vertical axis; real GDP is on the horizontal axis. The dashed line marks potential output.</p>
+    <div class="graphwrap">
+     <svg viewBox="0 0 520 390" role="img" aria-label="AD-AS graph with aggregate demand, short-run aggregate supply, long-run aggregate supply and equilibrium">
+      <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#71809d" stroke-width="1.2"/></marker></defs>
+      <path d="M65 25 V330 H485" stroke="#71809d" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+      <text x="17" y="26" font-size="12" fill="#64708a">Price</text><text x="17" y="41" font-size="12" fill="#64708a">level</text>
+      <text x="380" y="365" font-size="12" fill="#64708a">Real GDP →</text>
+      <line x1="275" y1="35" x2="275" y2="330" stroke="#20a879" stroke-width="2.5" stroke-dasharray="7 6"/>
+      <text x="283" y="52" font-size="12" fill="#16825f" font-weight="700">LRAS</text><text x="283" y="67" font-size="10" fill="#16825f">Potential GDP</text>
+      <line id="sras" x1="145" y1="285" x2="395" y2="65" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>
+      <line id="ad" x1="115" y1="65" x2="430" y2="285" stroke="#4169e1" stroke-width="4" stroke-linecap="round"/>
+      <circle id="eq" cx="275" cy="175" r="7" fill="#ed6a8b" stroke="white" stroke-width="3"/>
+      <text id="eqLabel" x="287" y="165" font-size="11" fill="#a43f62" font-weight="700">E₀</text>
+      <text x="405" y="300" font-size="12" fill="#4169e1" font-weight="700">AD</text>
+      <text x="400" y="57" font-size="12" fill="#c47720" font-weight="700">SRAS</text>
+      <text x="52" y="347" font-size="10" fill="#8b94a8">Low</text><text x="455" y="347" font-size="10" fill="#8b94a8">High</text>
+     </svg>
+     <div class="legend"><span><i class="dot" style="background:#4169e1"></i>AD</span><span><i class="dot" style="background:#ff9f43"></i>SRAS</span><span><i class="dot" style="background:#20a879"></i>LRAS</span><span><i class="dot" style="background:#ed6a8b"></i>Equilibrium</span></div>
+    </div>
+    <div class="scenario" style="margin-bottom:0"><strong id="graphState">Initial equilibrium</strong><div class="muted" id="graphExplain">The economy is at potential output in the starting position.</div></div>
+   </section>
+   <section class="panel">
+    <div class="kicker">04 · Macro coach</div><h2>Learn the logic</h2>
+    <p class="muted" id="explain">AD shows total planned spending in the economy. SRAS shows short-run production. LRAS marks potential output when resources are fully employed.</p>
+    <span class="tag">Exam tip</span>
+    <p class="muted" style="margin-bottom:0">A shift in AD changes real GDP and the price level in the short run. A negative supply shock shifts SRAS left, raising prices while reducing output.</p>
+   </section>
+  </div>
+ </div>
+ <footer>Macro Quest · AD–AS model learning game · Single-file classroom simulator</footer>
+</main>
+<script>
+const missions=[
+ {title:"The consumer confidence crash",name:"A sudden confidence shock",text:"Households become worried about the future and reduce consumption. Businesses also delay investment.",correct:"AD left",choices:["AD shifts left","AD shifts right","SRAS shifts left","LRAS shifts right"],why:"Lower consumption and investment reduce total planned spending. Aggregate demand shifts left. In the short run, real GDP and the price level fall."},
+ {title:"The oil price spike",name:"Energy becomes expensive",text:"A global oil disruption raises fuel and transport costs for firms across the country.",correct:"SRAS left",choices:["AD shifts right","SRAS shifts left","AD shifts left","LRAS shifts right"],why:"Higher production costs reduce the amount firms are willing to supply at each price level. SRAS shifts left: output falls and the price level rises (cost-push inflation)."},
+ {title:"A public investment boost",name:"Government launches a project",text:"The government increases spending on roads, schools and public infrastructure.",correct:"AD right",choices:["SRAS shifts right","AD shifts left","AD shifts right","LRAS shifts left"],why:"Higher government spending is a component of aggregate demand. AD shifts right, increasing output and the price level in the short run."},
+ {title:"A productivity breakthrough",name:"Technology improves production",text:"Firms adopt better technology and workers produce more output with the same resources.",correct:"SRAS right",choices:["SRAS shifts right","AD shifts left","SRAS shifts left","AD shifts right"],why:"Lower unit costs and better productivity increase short-run aggregate supply, shifting SRAS right. Output rises and the price level falls. If productivity raises capacity, LRAS can also shift right over time."},
+ {title:"The economy's capacity expands",name:"Skills and capital grow",text:"Long-term investment in education, skills and productive capital raises the economy's potential output.",correct:"LRAS right",choices:["LRAS shifts right","AD shifts left","SRAS shifts left","LRAS shifts left"],why:"More productive resources raise potential GDP. LRAS shifts right. This is long-run economic growth, not simply a temporary demand boost."}
+];
+let index=0,score=0,answered=false,shock=null,policyShift=0;
+function drawGraph(adShift=0,srasShift=0){
+ const ad=document.getElementById('ad'),sras=document.getElementById('sras'),eq=document.getElementById('eq'),label=document.getElementById('eqLabel');
+ const x1=115+adShift,x2=430+adShift,y1=65-srasShift,y2=285-srasShift;
+ ad.setAttribute('x1',x1);ad.setAttribute('x2',x2);
+ sras.setAttribute('y1',y2);sras.setAttribute('y2',y1);
+ // approximate intersection for illustrative curve movement
+ let ex=275+adShift*.34-srasShift*.30,ey=175+adShift*.20+srasShift*.25;
+ ex=Math.max(105,Math.min(430,ex));ey=Math.max(65,Math.min(290,ey));
+ eq.setAttribute('cx',ex);eq.setAttribute('cy',ey);label.setAttribute('x',ex+12);label.setAttribute('y',ey-10);
+}
+function loadMission(){
+ const m=missions[index];answered=false;shock=null;
+ document.getElementById('missionTitle').textContent=m.title;document.getElementById('shockName').textContent=m.name;document.getElementById('scenarioText').textContent=m.text;
+ document.getElementById('round').textContent=(index+1)+' / 5';document.getElementById('progress').style.width=(index/5*100)+'%';
+ document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent='';
+ document.getElementById('nextBtn').style.display='none';
+ document.getElementById('choices').innerHTML='';
+ m.choices.forEach(c=>{let b=document.createElement('button');b.className='choice';b.textContent=c;b.onclick=()=>answer(c,b);document.getElementById('choices').appendChild(b)});
+ document.getElementById('explain').textContent="Think about the components of aggregate demand and the costs or productive capacity of firms. Choose the curve that changes first.";
+ drawGraph();document.getElementById('graphState').textContent='Initial equilibrium';document.getElementById('graphExplain').textContent='The economy starts at potential output. Make your prediction to see the shock.';
+ resetPolicy();document.getElementById('status').textContent='Stable';
+}
+function answer(choice,button){
+ if(answered)return;answered=true;const m=missions[index],correct=choice===m.correct;
+ document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(b.textContent===m.correct)b.style.borderColor='#20a879';if(b===button&&!correct)b.style.borderColor='#ed6a8b'});
+ const f=document.getElementById('feedback');f.className='feedback '+(correct?'good':'bad');f.innerHTML=(correct?'<b>Correct! +20 points.</b> ':'<b>Not quite.</b> Correct answer: <b>'+m.correct+'</b>. ')+m.why;
+ if(correct)score+=20;document.getElementById('score').textContent=score+' pts';
+ document.getElementById('explain').textContent=m.why;
+ let ad=0,sras=0;
+ if(m.correct==='AD left'){ad=-75;document.getElementById('status').textContent='Recessionary gap'}
+ if(m.correct==='AD right'){ad=75;document.getElementById('status').textContent='Inflationary gap'}
+ if(m.correct==='SRAS left'){sras=65;document.getElementById('status').textContent='Stagflation risk'}
+ if(m.correct==='SRAS right'){sras=-65;document.getElementById('status').textContent='Output rises'}
+ if(m.correct==='LRAS right'){document.getElementById('status').textContent='Capacity grows';document.getElementById('graphExplain').textContent='Potential GDP increases as the LRAS curve shifts right. The simple graph keeps the LRAS marker as a reference.'}
+ drawGraph(ad,sras);
+ document.getElementById('graphState').textContent='After the shock: '+m.correct;
+ if(m.correct!=='LRAS right')document.getElementById('graphExplain').textContent='The equilibrium moves. Notice how the shock affects output and the price level in the short run.';
+ document.getElementById('nextBtn').style.display='inline-block';document.getElementById('nextBtn').textContent=index===4?'See final result →':'Next mission →';
+}
+function nextMission(){if(index<4){index++;loadMission()}else{document.getElementById('missionTitle').textContent='Mission complete!';document.getElementById('shockName').textContent='You have completed Macro Quest.';document.getElementById('scenarioText').textContent='Your final score is '+score+' out of 100. Restart to play again.';document.getElementById('choices').innerHTML='';document.getElementById('feedback').className='feedback good';document.getElementById('feedback').textContent=score>=80?'Excellent macro strategist! You understand how demand, supply and productive capacity shift.':score>=40?'Good effort. Review the explanations and try again to improve your score.':'Keep practising. Focus on the difference between demand shocks, supply shocks and long-run growth.';document.getElementById('nextBtn').style.display='none';document.getElementById('round').textContent='5 / 5';document.getElementById('progress').style.width='100%';}}
+function updatePolicy(){document.getElementById('spendVal').textContent=document.getElementById('spend').value;document.getElementById('taxVal').textContent=document.getElementById('tax').value;let s=Number(document.getElementById('spend').value),t=Number(document.getElementById('tax').value);policyShift=(s-50)*1.5+(50-t)*1.5;drawGraph(policyShift,0)}
+function applyPolicy(){let f=document.getElementById('policyFeedback');f.className='feedback';let s=Number(document.getElementById('spend').value),t=Number(document.getElementById('tax').value),net=(s-50)+(50-t);
+ if(net>8){f.className='feedback good';f.textContent='Expansionary fiscal policy: higher government spending and/or lower taxes shift AD right. This can help close a recessionary gap, but may add inflationary pressure if output is already near potential.'}
+ else if(net< -8){f.className='feedback good';f.textContent='Contractionary fiscal policy: lower spending and/or higher taxes shift AD left. This can reduce demand-pull inflation, but may worsen unemployment if the economy is already weak.'}
+ else{f.className='feedback good';f.textContent='Your policy mix is close to neutral. AD changes only slightly. Consider the economy’s current output gap before choosing a stronger response.'}
+}
+function resetPolicy(){document.getElementById('spend').value=50;document.getElementById('tax').value=50;updatePolicy();document.getElementById('policyFeedback').className='feedback';document.getElementById('policyFeedback').textContent=''}
+function resetGame(){index=0;score=0;document.getElementById('score').textContent='0 pts';loadMission()}
+loadMission();
+</script>
+</body>
+</html>

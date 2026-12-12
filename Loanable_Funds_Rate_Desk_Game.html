@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate Desk - The Loanable Funds Game</title>
+<style>
+:root{
+  --paper:#f3ecdc; --card:#fbf7ec; --ink:#1d1a16; --mute:#6b6357; --line:#d9cfb7;
+  --sup:#17725a; --sup-bg:#dcefe7; --dem:#c4400f; --dem-bg:#f7e1d6; --gold:#d9a21b;
+  --good:#17725a; --bad:#b3261e; --shadow:0 2px 0 rgba(29,26,22,.9);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;line-height:1.45;
+  background-image:radial-gradient(rgba(29,26,22,.05) 1px,transparent 1px);background-size:14px 14px;min-height:100vh}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+header.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:3px double var(--ink);background:var(--card)}
+.brand{font-size:1.35rem;font-weight:700;letter-spacing:.02em}
+.brand small{display:block;font-size:.72rem;font-weight:400;color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+.hud{display:flex;gap:18px;align-items:center;font-size:.95rem}
+.hud b{font-family:ui-monospace,Menlo,Consolas,monospace}
+.hearts{letter-spacing:2px;color:var(--bad);font-size:1.15rem}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+.btn{border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:8px;box-shadow:var(--shadow);font-weight:700;transition:transform .08s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--ink);color:var(--card)}
+.btn.sup{background:var(--sup-bg);border-color:var(--sup);color:var(--sup);box-shadow:0 2px 0 var(--sup)}
+.btn.dem{background:var(--dem-bg);border-color:var(--dem);color:var(--dem);box-shadow:0 2px 0 var(--dem)}
+.btn.small{padding:6px 10px;font-size:.85rem}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px}
+h1,h2,h3{margin:0 0 8px;line-height:1.15}
+/* intro */
+.hero{text-align:center;padding:18px 8px 8px}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem)}
+.hero p{max-width:640px;margin:8px auto;color:var(--mute);font-size:1.08rem}
+.concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.concepts .card h3{font-size:1.05rem}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:2px 8px;border-radius:99px;border:1.5px solid}
+.tag.s{color:var(--sup);border-color:var(--sup);background:var(--sup-bg)}
+.tag.d{color:var(--dem);border-color:var(--dem);background:var(--dem-bg)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:20px 0}
+.rules li{margin:4px 0}
+/* play layout */
+.play{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:1fr}}
+.news{border-left:8px solid var(--gold)}
+.news .flag{font-size:.72rem;letter-spacing:.18em;font-weight:700;color:var(--bad);text-transform:uppercase}
+.ev{display:flex;gap:12px;margin:10px 0}
+.ev .ico{font-size:1.8rem;line-height:1}
+.ev h3{font-size:1.05rem;margin:0}
+.ev p{margin:2px 0 0;font-size:.95rem}
+.controls{margin-top:14px}
+.ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{font-size:.85rem;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);background:#fff8;font-family:ui-monospace,Menlo,Consolas,monospace}
+.chip.s{border-color:var(--sup);color:var(--sup)} .chip.d{border-color:var(--dem);color:var(--dem)}
+.hint{font-size:.9rem;color:var(--mute);margin:6px 0}
+.hintbox{background:#fff6cf;border:1.5px dashed var(--gold);padding:8px 10px;border-radius:8px;font-size:.92rem;margin-top:8px}
+.pred{margin:10px 0}
+.pred .q{font-weight:700;margin-bottom:4px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opt{border:2px solid var(--ink);background:#fff;border-radius:8px;padding:8px 4px;font-weight:700;text-align:center}
+.opt.sel{background:var(--ink);color:var(--card)}
+.opt small{display:block;font-weight:400;font-size:.72rem}
+.verdict{font-size:1.4rem;font-weight:700;margin-bottom:6px}
+.verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)}
+.pts{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;background:#fff8;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;margin:8px 0}
+.why{font-size:.95rem}
+.why p{margin:6px 0}
+.why .eqn{background:#fff8;border-left:4px solid var(--ink);padding:6px 10px;border-radius:0 8px 8px 0}
+.chartcard{padding:10px}
+svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.88rem;margin:6px 8px 2px;color:var(--mute)}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.legend i.dash{border-top-style:dashed}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.pop{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.03)}}
+/* lab */
+.lab-list{display:grid;gap:6px;margin-top:8px}
+.lab-item{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:#fff8;cursor:pointer;font-size:.9rem}
+.lab-item.on.s{border-color:var(--sup);background:var(--sup-bg)}
+.lab-item.on.d{border-color:var(--dem);background:var(--dem-bg)}
+.lab-item input{margin-top:3px}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.readout div{border:2px solid var(--ink);border-radius:10px;padding:8px;text-align:center;background:#fff}
+.readout b{display:block;font-size:1.4rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+/* overlay */
+.overlay{position:fixed;inset:0;background:rgba(29,26,22,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay .card{max-width:480px;text-align:center}
+.big{font-size:3rem;line-height:1}
+.endstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.endstats div{border:2px solid var(--ink);border-radius:10px;padding:8px;background:#fff}
+.endstats b{display:block;font-size:1.5rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+.review{text-align:left;font-size:.9rem;max-height:220px;overflow:auto;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff8}
+.review div{padding:3px 0;border-bottom:1px dotted var(--line)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">RATE DESK<small>The Loanable Funds Game</small></div>
+  <div class="hud hidden" id="hud">
+    <span id="hudLevel">Level 1</span>
+    <span>Score <b id="hudScore">0</b></span>
+    <span>Streak <b id="hudStreak">0</b></span>
+    <span class="hearts" id="hudLives" title="Lives">♥♥♥</span>
+  </div>
+</header>
+
+<main>
+<!-- INTRO -->
+<section id="screenIntro">
+  <div class="hero">
+    <h1>You're the Chief Economist.</h1>
+    <p>Headlines hit the wire. The bank needs to know: <b>what happens to the interest rate?</b> Shift the curves, predict the new equilibrium, and keep the economy from firing you.</p>
+  </div>
+  <div class="concepts">
+    <div class="card"><span class="tag s">Saving</span><h3 style="margin-top:8px">Savers &amp; lenders</h3>
+      <p>Households, firms and governments that <b>save</b> and lend money out. A higher interest rate rewards saving, so the curve <b>slopes up</b>.</p></div>
+    <div class="card"><span class="tag d">Investment</span><h3 style="margin-top:8px">Borrowers &amp; investors</h3>
+      <p>Firms and people who <b>borrow</b> to build factories, buy machines, houses. A higher rate makes borrowing costly, so the curve <b>slopes down</b>.</p></div>
+    <div class="card"><h3>Equilibrium</h3>
+      <p>Where the curves cross, the <b>real interest rate</b> (the "price" of loanable funds) balances saving and borrowing. News that changes behaviour at <i>every</i> rate <b>shifts</b> a curve. The rate itself only <b>moves along</b> curves.</p></div>
+  </div>
+  <div class="card">
+    <h3>How to play</h3>
+    <ol class="rules">
+      <li>Read the <b>breaking news</b>. Decide which curve it moves: Saving, Investment, or both.</li>
+      <li><b>Drag the curve</b> left or right (or use the buttons) and lock in your shift.</li>
+      <li>Predict what happens to the <b>interest rate</b> and the <b>quantity</b> of loanable funds. In Level 3 two events hit at once and some answers are <b>ambiguous</b>!</li>
+      <li>Perfect rounds build a streak multiplier. Wrong answers cost a ♥. Three strikes and you're fired.</li>
+    </ol>
+  </div>
+  <div class="cta">
+    <button class="btn primary" id="btnStart">▶ Start the game</button>
+    <button class="btn" id="btnLab">🧪 Open the Sandbox Lab</button>
+  </div>
+</section>
+
+<!-- PLAY / LAB -->
+<section id="screenPlay" class="hidden">
+  <div class="play">
+    <div id="side">
+      <!-- shift -->
+      <div id="pShift">
+        <div class="card news" id="newsCard"></div>
+        <div class="card controls">
+          <h3>Step 1 · Shift the curves</h3>
+          <div class="hint">Drag a curve on the graph, or tap the arrows. Leave a curve alone if the news doesn't move it.</div>
+          <div class="ctrl-grid">
+            <button class="btn sup small" data-nudge="S,-1">◀ Saving left</button>
+            <button class="btn sup small" data-nudge="S,1">Saving right ▶</button>
+            <button class="btn dem small" data-nudge="D,-1">◀ Investment left</button>
+            <button class="btn dem small" data-nudge="D,1">Investment right ▶</button>
+          </div>
+          <div class="chips"><span class="chip s" id="chipS">Saving: no shift</span><span class="chip d" id="chipD">Investment: no shift</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" id="btnLock">Lock in shifts</button>
+            <button class="btn small" id="btnReset">Reset</button>
+            <button class="btn small" id="btnHint">💡 Hint (−25)</button>
+          </div>
+          <div id="hintBox" class="hintbox hidden"></div>
+        </div>
+      </div>
+      <!-- predict -->
+      <div id="pPredict" class="hidden">
+        <div class="card news" id="newsCard2"></div>
+        <div class="card controls">
+          <h3>Step 2 · Predict the new equilibrium</h3>
+          <div class="hint">Compare the new crossing point with the old one (E₀). If the shifts pull in opposite directions, the answer may be <b>"Can't tell"</b>.</div>
+          <div class="pred"><div class="q">Equilibrium interest rate</div><div class="opts" id="optR"></div></div>
+          <div class="pred"><div class="q">Quantity of loanable funds</div><div class="opts" id="optQ"></div></div>
+          <button class="btn primary" id="btnCheck" disabled>Check my answer</button>
+        </div>
+      </div>
+      <!-- feedback -->
+      <div id="pFeedback" class="hidden">
+        <div class="card" id="fbCard"></div>
+      </div>
+      <!-- lab -->
+      <div id="pLab" class="hidden">
+        <div class="card">
+          <h3>🧪 Sandbox Lab</h3>
+          <div class="hint">Switch events on and off and watch the curves shift. Try combining two!</div>
+          <div class="readout"><div>Interest rate<b id="labR">–</b></div><div>Quantity<b id="labQ">–</b></div></div>
+          <div class="why" id="labWhy"></div>
+          <div class="lab-list" id="labList"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn small" id="labClear">Clear all</button>
+            <button class="btn small" id="labBack">← Back to menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card chartcard" id="chartCard">
+      <svg id="chart" viewBox="0 0 620 430" role="img" aria-label="Loanable funds market graph">
+        <defs><clipPath id="clip"><rect x="64" y="30" width="516" height="340"/></clipPath></defs>
+        <g id="grid"></g>
+        <rect x="64" y="30" width="516" height="340" fill="#fffdf6" opacity=".6"/>
+        <g id="gridlines"></g>
+        <g clip-path="url(#clip)">
+          <line id="gS" stroke="#17725a" stroke-width="2.5" stroke-dasharray="6 6" opacity="0"/>
+          <line id="gD" stroke="#c4400f" stroke-width="2.5" stroke-dasharray="6 6" opacity="0"/>
+          <line id="lS" stroke="#17725a" stroke-width="5" stroke-linecap="round"/>
+          <line id="lD" stroke="#c4400f" stroke-width="5" stroke-linecap="round"/>
+          <line id="hS" stroke="transparent" stroke-width="30" style="cursor:grab"/>
+          <line id="hD" stroke="transparent" stroke-width="30" style="cursor:grab"/>
+        </g>
+        <g id="guides" opacity="0">
+          <line id="gdH" stroke="#1d1a16" stroke-dasharray="4 4"/><line id="gdV" stroke="#1d1a16" stroke-dasharray="4 4"/>
+          <text id="tR1" font-size="13" font-weight="700" font-family="ui-monospace,monospace" text-anchor="start"></text>
+          <text id="tQ1" font-size="13" font-weight="700" font-family="ui-monospace,monospace" text-anchor="middle"></text>
+        </g>
+        <circle id="e0" r="7" fill="#fffdf6" stroke="#1d1a16" stroke-width="2.5"/>
+        <text id="e0t" font-size="13" font-weight="700" font-family="ui-monospace,monospace">E₀</text>
+        <circle id="e1" r="8" fill="#d9a21b" stroke="#1d1a16" stroke-width="2.5" opacity="0"/>
+        <text id="e1t" font-size="13" font-weight="700" font-family="ui-monospace,monospace" opacity="0">E₁</text>
+        <text id="lblS" font-size="16" font-weight="700" fill="#17725a">S</text>
+        <text id="lblD" font-size="16" font-weight="700" fill="#c4400f">D</text>
+        <g id="axes"></g>
+        <text x="322" y="418" text-anchor="middle" font-size="14">Quantity of loanable funds ($ billions)</text>
+        <text transform="translate(18 200) rotate(-90)" text-anchor="middle" font-size="14">Real interest rate (%)</text>
+      </svg>
+      <div class="legend">
+        <span><i style="border-color:#17725a"></i>Saving (savers, S)</span>
+        <span><i style="border-color:#c4400f"></i>Investment (borrowers, D)</span>
+        <span><i class="dash" style="border-color:#6b6357"></i>Old position</span>
+        <span>○ E₀ old equilibrium &nbsp; ● E₁ new</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- END -->
+<section id="screenEnd" class="hidden">
+  <div class="card" style="max-width:620px;margin:20px auto;text-align:center" id="endCard"></div>
+</section>
+</main>
+
+<div class="overlay hidden" id="overlay"><div class="card" id="overlayCard"></div></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Model ---------- */
+const K = 0.08;                 // slope of curves
+const X0=64, X1=580, Y0=370, Y1=30, QMAX=120, RMAX=10;
+const sx = q => X0 + (X1-X0)*q/QMAX;
+const sy = r => Y0 - (Y0-Y1)*r/RMAX;
+const supR = (q,s) => 1 + K*(q-10-s);   // interest rate on saving curve
+const demR = (q,d) => 9 - K*(q-10-d);   // interest rate on investment curve
+const eq = (s,d) => ({q: 60 + (s+d)/2, r: 5 + 0.04*(d-s)});
+const sign = x => x>0?1:x<0?-1:0;
+
+/* ---------- Events ---------- */
+const EV = {
+ a1:{ico:"🏦",title:"Tax breaks for savers",body:"Parliament makes interest earned on savings accounts tax-free.",c:"S",dir:1,mag:14,
+  why:"Savers keep more of each dollar earned, so at every interest rate more people are willing to lend. Households' saving rises, so <b>Saving shifts right</b>. Borrowers didn't change their plans, so Investment stays put."},
+ a2:{ico:"🤖",title:"AI breakthrough",body:"A new AI makes factories and software far more productive. Firms rush to build and borrow for new projects.",c:"D",dir:1,mag:14,
+  why:"Higher expected profit from new investment means firms want to borrow more at every interest rate. <b>Investment shifts right</b>."},
+ a3:{ico:"☁️",title:"Business gloom",body:"Executives expect weak sales next year and cancel expansion plans.",c:"D",dir:-1,mag:14,
+  why:"With poor profit prospects, firms want to borrow less at every rate. <b>Investment shifts left</b>."},
+ a4:{ico:"🛍️",title:"Spending spree",body:"Households feel rich and decide to spend more of their income, saving less.",c:"S",dir:-1,mag:14,
+  why:"Less saving means fewer funds available to lend at every rate. <b>Saving shifts left</b>."},
+ a5:{ico:"☔",title:"Rainy-day fund",body:"Fear of a recession makes households save more for a rainy day.",c:"S",dir:1,mag:14,
+  why:"Precautionary saving rises at every interest rate. <b>Saving shifts right</b>."},
+ b1:{ico:"📜",title:"Budget deficit widens",body:"The government cuts taxes but keeps spending the same. The budget deficit grows.",c:"S",dir:-1,mag:14,
+  why:"National saving = private saving + public saving (T − G). A bigger deficit lowers public saving, so national saving falls. <b>Saving shifts left</b>. The higher interest rate then <i>crowds out</i> some private investment: a movement along Investment."},
+ b2:{ico:"💰",title:"Budget surplus",body:"Booming tax revenue leaves the government with a budget surplus.",c:"S",dir:1,mag:14,
+  why:"Public saving (T − G) rises, so national saving rises. <b>Saving shifts right</b>."},
+ b3:{ico:"🏭",title:"Investment tax credit",body:"The government gives firms a rebate for every new machine they buy.",c:"D",dir:1,mag:14,
+  why:"The credit raises the after-tax return on investment, so firms want to borrow more at every rate. <b>Investment shifts right</b>."},
+ b4:{ico:"✂️",title:"Tax credit scrapped",body:"The government repeals its investment tax credit.",c:"D",dir:-1,mag:14,
+  why:"Investment is less rewarding, so firms borrow less at every rate. <b>Investment shifts left</b>."},
+ b5:{ico:"🌍",title:"Foreign savings pour in",body:"Overseas investors deposit their savings in the country's banks.",c:"S",dir:1,mag:14,
+  why:"Foreign savers add to the pool of loanable funds available at every rate. <b>Saving shifts right</b>."},
+ b6:{ico:"👴",title:"Boomers retire",body:"A large generation retires and starts spending down its savings.",c:"S",dir:-1,mag:14,
+  why:"Retirees are saving less (they're dissaving), so fewer funds are supplied at every rate. <b>Saving shifts left</b>."}
+};
+// round = list of events with (possibly overridden) magnitudes; doubles use tuned sizes
+const mk = (id,mag) => Object.assign({id}, EV[id], mag?{mag}:{});
+const DOUBLES = [
+ [mk("b1",16), mk("a2",8)],
+ [mk("a1",14), mk("b3",10)],
+ [mk("b2",16), mk("a3",8)],
+ [mk("a4",14), mk("a3",10)]
+];
+const L1 = ["a1","a2","a3","a4","a5"], L2 = ["b1","b2","b3","b4","b5","b6"];
+const SIGN_TXT = {S:{1:"Saving shifts RIGHT",[-1]:"Saving shifts LEFT"}, D:{1:"Investment shifts RIGHT",[-1]:"Investment shifts LEFT"}};
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function truth(round){
+  let s=0,d=0;
+  round.forEach(e=>{ if(e.c==="S") s+=e.dir*e.mag; else d+=e.dir*e.mag; });
+  return {s,d};
+}
+function answers(round){
+  const t=truth(round), dS=sign(t.s), dD=sign(t.d);
+  const r = (dS===dD && dS!==0) ? "amb" : sign(dD-dS)>0?"up":"down";
+  const q = (dS===-dD && dS!==0) ? "amb" : sign(dS+dD)>0?"up":"down";
+  return {dS,dD,r,q};
+}
+
+/* ---------- DOM helpers ---------- */
+const $ = id => document.getElementById(id);
+const show = (el,on=true)=>el.classList.toggle("hidden",!on);
+
+/* ---------- Chart ---------- */
+const chart = {s:0,d:0,gs:0,gd:0,showGhost:false,showEq:false};
+function buildAxes(){
+  let g="", a="";
+  for(let r=0;r<=10;r+=2){ g+=`<line x1="${X0}" x2="${X1}" y1="${sy(r)}" y2="${sy(r)}" stroke="#d9cfb7"/>`; a+=`<text x="${X0-8}" y="${sy(r)+4}" text-anchor="end" font-size="12" font-family="ui-monospace,monospace" fill="#6b6357">${r}</text>`; }
+  for(let q=0;q<=120;q+=20){ g+=`<line y1="${Y0}" y2="${Y1}" x1="${sx(q)}" x2="${sx(q)}" stroke="#d9cfb7"/>`; a+=`<text x="${sx(q)}" y="${Y0+17}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" fill="#6b6357">${q}</text>`; }
+  $("gridlines").innerHTML=g;
+  $("axes").innerHTML=a+`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#1d1a16" stroke-width="2.5"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}" stroke="#1d1a16" stroke-width="2.5"/>`;
+}
+function setLine(el,fn,shift){
+  const qa=-20,qb=140;
+  el.setAttribute("x1",sx(qa));el.setAttribute("y1",sy(fn(qa,shift)));
+  el.setAttribute("x2",sx(qb));el.setAttribute("y2",sy(fn(qb,shift)));
+}
+function labelPos(fn,shift,upperHigh){
+  // visible segment of line within plot; return anchor point near the upper end
+  let lo=Math.max(3,(0.4-fn(0,shift))/(fn(1,shift)-fn(0,shift)));
+  let hi=Math.min(117,(9.6-fn(0,shift))/(fn(1,shift)-fn(0,shift)));
+  if(lo>hi){const t=lo;lo=hi;hi=t;}
+  const slopeUp = fn(1,shift)>fn(0,shift);
+  const q = slopeUp ? hi-3 : lo+3;
+  return {q, r:fn(q,shift)};
+}
+function render(){
+  setLine($("lS"),supR,chart.s); setLine($("hS"),supR,chart.s);
+  setLine($("lD"),demR,chart.d); setLine($("hD"),demR,chart.d);
+  setLine($("gS"),supR,0); setLine($("gD"),demR,0);
+  const moved = Math.abs(chart.s)>0.5 || Math.abs(chart.d)>0.5;
+  $("gS").setAttribute("opacity", chart.showGhost && Math.abs(chart.s)>0.5 ? .55:0);
+  $("gD").setAttribute("opacity", chart.showGhost && Math.abs(chart.d)>0.5 ? .55:0);
+  const ps=labelPos(supR,chart.s), pd=labelPos(demR,chart.d);
+  $("lblS").setAttribute("text-anchor","end");$("lblS").setAttribute("x",sx(ps.q)-2);$("lblS").setAttribute("y",sy(ps.r)-6);$("lblS").textContent="Saving"+(moved&&Math.abs(chart.s)>.5?"₁":"₀");
+  $("lblD").setAttribute("x",sx(pd.q)+8);$("lblD").setAttribute("y",sy(pd.r)-6);$("lblD").textContent="Investment"+(moved&&Math.abs(chart.d)>.5?"₁":"₀");
+  const e0=eq(0,0); $("e0").setAttribute("cx",sx(e0.q));$("e0").setAttribute("cy",sy(e0.r));
+  $("e0t").setAttribute("x",sx(e0.q)-26);$("e0t").setAttribute("y",sy(e0.r)+20);
+  const e1=eq(chart.s,chart.d), on=chart.showEq;
+  $("e1").setAttribute("cx",sx(e1.q));$("e1").setAttribute("cy",sy(e1.r));$("e1").setAttribute("opacity",on?1:0);
+  $("e1t").setAttribute("x",sx(e1.q)+12);$("e1t").setAttribute("y",sy(e1.r)-12);$("e1t").setAttribute("opacity",on?1:0);
+  $("guides").setAttribute("opacity",on?1:0);
+  $("gdH").setAttribute("x1",X0);$("gdH").setAttribute("x2",sx(e1.q));$("gdH").setAttribute("y1",sy(e1.r));$("gdH").setAttribute("y2",sy(e1.r));
+  $("gdV").setAttribute("y1",Y0);$("gdV").setAttribute("y2",sy(e1.r));$("gdV").setAttribute("x1",sx(e1.q));$("gdV").setAttribute("x2",sx(e1.q));
+  $("tR1").setAttribute("x",X0+8);$("tR1").setAttribute("y",sy(e1.r)-5);$("tR1").textContent="r₁="+e1.r.toFixed(2)+"%";
+  $("tQ1").setAttribute("x",sx(e1.q));$("tQ1").setAttribute("y",Y0-6);$("tQ1").textContent="Q₁="+Math.round(e1.q);
+  // old equilibrium dashed reference handled by E0 marker
+}
+function animateTo(ts,td,ms=800){
+  return new Promise(res=>{
+    const s0=chart.s,d0=chart.d,t0=performance.now();
+    (function step(t){
+      const k=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-k,3);
+      chart.s=s0+(ts-s0)*e; chart.d=d0+(td-d0)*e; render();
+      if(k<1) requestAnimationFrame(step); else res();
+    })(t0);
+  });
+}
+
+/* drag */
+let drag=null;
+function startDrag(which,ev){
+  if(!dragEnabled) return;
+  ev.preventDefault();
+  drag={which,x:ev.clientX,start:chart[which==="S"?"s":"d"]};
+  ev.target.setPointerCapture&&ev.target.setPointerCapture(ev.pointerId);
+  ev.target.style.cursor="grabbing";
+}
+function moveDrag(ev){
+  if(!drag) return;
+  const rect=$("chart").getBoundingClientRect();
+  const dxSvg=(ev.clientX-drag.x)*(620/rect.width);
+  const dq=dxSvg*QMAX/(X1-X0);
+  const v=Math.max(-30,Math.min(30,drag.start+dq));
+  if(drag.which==="S") chart.s=v; else chart.d=v;
+  render(); updateChips();
+}
+function endDrag(ev){ if(drag){ $("hS").style.cursor=$("hD").style.cursor="grab"; drag=null; } }
+$("hS").addEventListener("pointerdown",e=>startDrag("S",e));
+$("hD").addEventListener("pointerdown",e=>startDrag("D",e));
+window.addEventListener("pointermove",moveDrag);
+window.addEventListener("pointerup",endDrag);
+window.addEventListener("pointercancel",endDrag);
+
+let dragEnabled=false;
+const detect = v => Math.abs(v)<5?0:sign(v);
+const dirTxt = d => d===0?"no shift":d>0?"→ right":"← left";
+function updateChips(){
+  $("chipS").textContent="Saving: "+dirTxt(detect(chart.s));
+  $("chipD").textContent="Investment: "+dirTxt(detect(chart.d));
+}
+
+/* ---------- Game state ---------- */
+let G=null, mode="menu";
+function newGame(){
+  const r1=shuffle(L1).slice(0,4).map(id=>[mk(id)]);
+  const r2=shuffle(L2).slice(0,4).map(id=>[mk(id)]);
+  const r3=shuffle(DOUBLES);
+  G={rounds:[...r1,...r2,...r3],i:0,score:0,streak:0,lives:3,perfect:0,hintUsed:false,log:[],sel:{r:null,q:null},pts:0};
+}
+function levelOf(i){return i<4?1:i<8?2:3;}
+const LEVEL_INFO={
+ 1:["Level 1 · Warm-up","One event, one curve. Decide whether <b>Saving</b> or <b>Investment</b> shifts, and which way."],
+ 2:["Level 2 · Policy &amp; Shocks","Government budgets, taxes and foreign money. Remember: <b>Saving = savers lending</b>, <b>Investment = firms borrowing</b>."],
+ 3:["Level 3 · Double Trouble","<b>Two events at once!</b> Both curves shift. When shifts pull in opposite directions, one answer is <b>ambiguous</b> (it depends on which shift is bigger)."]
+};
+function hud(){
+  $("hudScore").textContent=G.score;$("hudStreak").textContent=G.streak;
+  $("hudLives").textContent="♥".repeat(G.lives)+"♡".repeat(3-G.lives);
+  $("hudLevel").textContent="Level "+levelOf(Math.min(G.i,11))+" · Round "+(Math.min(G.i,11)%4+1)+"/4";
+}
+function showPanel(name){
+  ["pShift","pPredict","pFeedback","pLab"].forEach(p=>show($(p),p===name));
+}
+function newsHTML(round){
+  return `<div class="flag">● Breaking news${round.length>1?" ×"+round.length:""}</div>`+round.map(e=>
+    `<div class="ev"><div class="ico">${e.ico}</div><div><h3>${e.title}</h3><p>${e.body}</p></div></div>`).join("");
+}
+function screen(name){
+  show($("screenIntro"),name==="intro");show($("screenPlay"),name==="play");show($("screenEnd"),name==="end");
+  show($("hud"),name==="play"&&mode==="game");
+  window.scrollTo(0,0);
+}
+function overlay(html,btnText,cb){
+  $("overlayCard").innerHTML=html+`<button class="btn primary" id="ovBtn" style="margin-top:12px">${btnText}</button>`;
+  show($("overlay"));
+  $("ovBtn").onclick=()=>{show($("overlay"),false);cb&&cb();};
+}
+
+function startGame(){
+  mode="game"; newGame(); screen("play"); loadRound();
+}
+function loadRound(){
+  const lv=levelOf(G.i);
+  const go=()=>{
+    const round=G.rounds[G.i];
+    chart.s=chart.d=0;chart.showGhost=false;chart.showEq=false;render();
+    G.hintUsed=false;G.sel={r:null,q:null};
+    $("newsCard").innerHTML=newsHTML(round);
+    $("hintBox").classList.add("hidden");
+    $("btnHint").disabled=false;$("btnLock").disabled=false;
+    showPanel("pShift");dragEnabled=true;updateChips();hud();
+  };
+  if(G.i%4===0){
+    const [t,b]=LEVEL_INFO[lv];
+    hud();
+    overlay(`<div class="big">${lv===1?"📰":lv===2?"🏛️":"⚡"}</div><h2>${t}</h2><p>${b}</p>`,"Let's go",go);
+    chart.s=chart.d=0;chart.showEq=false;chart.showGhost=false;render();
+  } else go();
+}
+
+document.querySelectorAll("[data-nudge]").forEach(b=>b.addEventListener("click",()=>{
+  if(!dragEnabled) return;
+  const [c,dir]=b.dataset.nudge.split(",");const k=c==="S"?"s":"d";
+  chart[k]=Math.max(-30,Math.min(30,chart[k]+(+dir)*8));
+  if(Math.abs(chart[k])<1) chart[k]=0;
+  render();updateChips();
+}));
+$("btnReset").onclick=()=>{if(!dragEnabled)return;chart.s=chart.d=0;render();updateChips();};
+$("btnHint").onclick=()=>{
+  if(G.hintUsed) return; G.hintUsed=true;
+  const round=G.rounds[G.i];
+  const lines=round.map(e=>e.c==="S"?"<b>“"+e.title+"”</b> changes how much people <b>save/lend</b> → it's about <span class='tag s'>Saving</span>":"<b>“"+e.title+"”</b> changes how much firms want to <b>borrow/invest</b> → it's about <span class='tag d'>Investment</span>");
+  $("hintBox").innerHTML="💡 "+lines.join("<br>");show($("hintBox"));$("btnHint").disabled=true;
+};
+$("btnLock").onclick=async()=>{
+  if(!dragEnabled) return;
+  dragEnabled=false;$("btnLock").disabled=true;
+  const round=G.rounds[G.i], t=truth(round), a=answers(round);
+  const pS=detect(chart.s), pD=detect(chart.d);
+  const ok = pS===a.dS && pD===a.dD;
+  G.myShift={pS,pD};
+  chart.showGhost=true;
+  if(ok){
+    await animateTo(t.s,t.d,700); chart.showEq=true;render();
+    $("newsCard2").innerHTML=newsHTML(round);
+    G.sel={r:null,q:null};buildOpts();showPanel("pPredict");
+  } else {
+    await animateTo(t.s,t.d,900); chart.showEq=true;render();
+    finishRound({shiftOK:false,rOK:false,qOK:false});
+  }
+};
+
+function buildOpts(){
+  const build=(id,key,labels)=>{
+    $(id).innerHTML=labels.map(([v,l,sm])=>`<button class="opt" data-k="${key}" data-v="${v}">${l}<small>${sm}</small></button>`).join("");
+    $(id).querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      G.sel[key]=b.dataset.v;
+      $(id).querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x===b));
+      $("btnCheck").disabled=!(G.sel.r&&G.sel.q);
+    });
+  };
+  build("optR","r",[["up","▲ Rises","higher r"],["down","▼ Falls","lower r"],["amb","? Can't tell","depends"]]);
+  build("optQ","q",[["up","▲ Rises","more funds"],["down","▼ Falls","fewer funds"],["amb","? Can't tell","depends"]]);
+  $("btnCheck").disabled=true;
+}
+$("btnCheck").onclick=()=>{
+  const a=answers(G.rounds[G.i]);
+  finishRound({shiftOK:true,rOK:G.sel.r===a.r,qOK:G.sel.q===a.q});
+};
+
+const WORD={up:"rises",down:"falls",amb:"is ambiguous"};
+function explain(round,a){
+  let h=round.map(e=>`<p>${e.ico} <b>${e.title}:</b> ${e.why}</p>`).join("");
+  if(round.length===1){
+    const e=round[0], up=(e.c==="S"?-e.dir:e.dir)>0;
+    const qUp=(e.dir>0);
+    h+=`<p class="eqn">${e.c==="S"?"Saving":"Investment"} ${e.dir>0?"→ right":"← left"}: the equilibrium interest rate <b>${a.r==="up"?"rises ▲":"falls ▼"}</b> and the quantity of loanable funds <b>${a.q==="up"?"rises ▲":"falls ▼"}</b>. The other curve doesn't move; the market slides <i>along</i> it to the new equilibrium.</p>`;
+  } else {
+    const rTxt = a.r==="amb"?"<b>ambiguous ?</b>: both curves push the rate in opposite directions, so it depends on which shift is bigger":`<b>${a.r==="up"?"rises ▲":"falls ▼"}</b>`;
+    const qTxt = a.q==="amb"?"<b>ambiguous ?</b>: one shift adds funds while the other removes them, so it depends on which shift is bigger":`<b>${a.q==="up"?"rises ▲":"falls ▼"}</b>`;
+    const t=truth(round);
+    h+=`<p class="eqn">Combined: interest rate ${rTxt}. Quantity ${qTxt}.</p>`;
+    if(a.r==="amb"||a.q==="amb"){
+      const e=eq(t.s,t.d);
+      h+=`<p class="hint">In the drawing above the sizes make r ${e.r>5.001?"go up":e.r<4.999?"go down":"stay put"} and Q ${e.q>60.001?"go up":e.q<59.999?"go down":"stay put"}, but with different sizes the answer could flip. That's why economists say “ambiguous”.</p>`;
+    }
+  }
+  return h;
+}
+function finishRound({shiftOK,rOK,qOK}){
+  const round=G.rounds[G.i], a=answers(round), lv=levelOf(G.i);
+  const mult=1+0.25*Math.min(G.streak,4);
+  let base=0;
+  if(shiftOK) base+= lv===3?150:100;
+  if(rOK) base+=50; if(qOK) base+=50;
+  let pts=Math.round(base*mult)-(G.hintUsed?25:0); if(pts<0)pts=0;
+  const perfect=shiftOK&&rOK&&qOK;
+  if(perfect){G.streak++;G.perfect++;} else {G.streak=0;G.lives--;}
+  G.score+=pts;G.pts=pts;
+  G.log.push({title:round.map(e=>e.title).join(" + "),perfect});
+  hud();
+  let verdict, cls;
+  if(perfect){verdict="✔ Nailed it!";cls="good";}
+  else if(!shiftOK){verdict="✘ Wrong shift";cls="bad";}
+  else {verdict="✘ Close, but not quite";cls="bad";}
+  let detail="";
+  if(!shiftOK){
+    const mine=[`Saving: ${dirTxt(G.myShift.pS)}`,`Investment: ${dirTxt(G.myShift.pD)}`].join(" · ");
+    const right=[`Saving: ${dirTxt(a.dS)}`,`Investment: ${dirTxt(a.dD)}`].join(" · ");
+    detail=`<div class="pts">You: ${mine}<br>Correct: ${right}</div>`;
+  } else {
+    detail=`<div class="pts">Shift ${shiftOK?"✔":"✘"} · Rate ${rOK?"✔":"✘ (it "+WORD[a.r]+")"} · Quantity ${qOK?"✔":"✘ (it "+WORD[a.q]+")"}</div>`;
+  }
+  const last=G.i===G.rounds.length-1, dead=G.lives<=0;
+  $("fbCard").innerHTML=`<div class="verdict ${cls}">${verdict}</div>${detail}
+    <div class="pts">+${pts} pts${mult>1&&base?` (streak ×${mult.toFixed(2)})`:""}${G.hintUsed?" (hint −25)":""}</div>
+    <div class="why">${explain(round,a)}</div>
+    <button class="btn primary" id="btnNext" style="margin-top:8px">${dead||last?"See results":"Next headline →"}</button>`;
+  showPanel("pFeedback");
+  $("fbCard").classList.remove("shake","pop");void $("fbCard").offsetWidth;$("fbCard").classList.add(perfect?"pop":"shake");
+  $("btnNext").onclick=()=>{
+    if(dead||last) return endGame(dead);
+    G.i++;loadRound();
+  };
+}
+function endGame(fired){
+  mode="end";screen("end");
+  const acc=G.perfect;
+  let rank,ico;
+  if(fired){rank="Fired! The economy overheated.";ico="🔥";}
+  else if(acc>=11){rank="Chief Economist · Fed Chair material";ico="🏆";}
+  else if(acc>=8){rank="Senior Analyst";ico="📈";}
+  else if(acc>=5){rank="Junior Analyst";ico="📊";}
+  else {rank="Intern (but you survived!)";ico="☕";}
+  $("endCard").innerHTML=`<div class="big">${ico}</div><h2>${rank}</h2>
+   <div class="endstats"><div>Score<b>${G.score}</b></div><div>Perfect rounds<b>${G.perfect}/${G.log.length}</b></div><div>Lives left<b>${Math.max(0,G.lives)}</b></div></div>
+   <div class="review">${G.log.map(l=>`<div>${l.perfect?"✔":"✘"} ${l.title}</div>`).join("")}</div>
+   <div class="cta"><button class="btn primary" id="again">↻ Play again</button><button class="btn" id="toLab">🧪 Sandbox Lab</button><button class="btn" id="toMenu">Menu</button></div>`;
+  $("again").onclick=startGame;$("toLab").onclick=openLab;$("toMenu").onclick=()=>{mode="menu";screen("intro");};
+}
+
+/* ---------- Lab ---------- */
+const labOn=new Set();
+function openLab(){
+  mode="lab";screen("play");showPanel("pLab");dragEnabled=false;
+  labOn.clear();chart.s=chart.d=0;chart.showGhost=true;chart.showEq=true;render();
+  const ids=Object.keys(EV);
+  $("labList").innerHTML=ids.map(id=>{const e=EV[id];return `<label class="lab-item ${e.c.toLowerCase()}" data-id="${id}"><input type="checkbox"><span>${e.ico} <b>${e.title}</b><br><span style="color:#6b6357">${e.c==="S"?"Saving":"Investment"} ${e.dir>0?"→":"←"}</span></span></label>`}).join("");
+  $("labList").querySelectorAll(".lab-item").forEach(l=>l.querySelector("input").addEventListener("change",ev=>{
+    const id=l.dataset.id;ev.target.checked?labOn.add(id):labOn.delete(id);
+    l.classList.toggle("on",ev.target.checked);labUpdate();
+  }));
+  labUpdate();
+}
+function labUpdate(){
+  let s=0,d=0;labOn.forEach(id=>{const e=EV[id];if(e.c==="S")s+=e.dir*12;else d+=e.dir*12;});
+  animateTo(s,d,500);
+  const e=eq(s,d), dS=sign(s), dD=sign(d);
+  const arrow=(v,u)=>Math.abs(v)<0.01?"▬ no change":(v>0?"▲ +":"▼ ")+v.toFixed(u);
+  $("labR").textContent=arrow(e.r-5,2)+"%";
+  $("labQ").textContent=arrow(e.q-60,0);
+  let t="";
+  if(!labOn.size) t="Pick one or more events to shift the curves. E₀ is the starting equilibrium.";
+  else {
+    t="";
+    if(dS) t+=`<p><span class="tag s">Saving</span> shifts <b>${dS>0?"right":"left"}</b>. </p>`;
+    if(dD) t+=`<p><span class="tag d">Investment</span> shifts <b>${dD>0?"right":"left"}</b>.</p>`;
+    const ambR=dS===dD&&dS!==0, ambQ=dS===-dD&&dS!==0;
+    if(ambR) t+=`<p class="eqn">Both curves shift the same way: quantity clearly ${dS>0?"rises":"falls"}, but the interest rate is <b>ambiguous</b>. It depends on which shift is bigger (here they are equal, so r doesn't change).</p>`;
+    else if(ambQ) t+=`<p class="eqn">The curves pull in opposite directions: the rate clearly ${dD>0?"rises":"falls"}, but the quantity is <b>ambiguous</b>. It depends on which shift is bigger (here they are equal, so Q doesn't change).</p>`;
+    else t+=`<p class="eqn">Rate <b>${e.r>5?"rises":"falls"}</b>, quantity <b>${e.q>60?"rises":"falls"}</b>.</p>`;
+  }
+  $("labWhy").innerHTML=t;
+}
+$("labClear").onclick=()=>{labOn.clear();document.querySelectorAll("#labList .lab-item").forEach(l=>{l.classList.remove("on");l.querySelector("input").checked=false;});labUpdate();};
+$("labBack").onclick=()=>{mode="menu";screen("intro");};
+
+/* ---------- Boot ---------- */
+$("btnStart").onclick=startGame;
+$("btnLab").onclick=openLab;
+buildAxes();render();
+})();
+</script>
+</body>
+</html>
